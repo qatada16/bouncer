@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; script-src 'self'">
+<title>Bouncer</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="brand"><img src="logo.svg" alt="" width="34" height="34"><span>Bouncer</span></div>
+    <ul>
+      <li><a href="#home" data-page="home"><svg class="ic" aria-hidden="true"><use href="#i-door"/></svg><span>Home</span><b class="badge" id="homeBadge" hidden></b></a></li>
+      <li><a href="#live" data-page="live"><svg class="ic" aria-hidden="true"><use href="#i-pulse"/></svg><span>Live watch</span></a></li>
+      <li><a href="#folders" data-page="folders"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span>Game folders</span></a></li>
+      <li><a href="#spots" data-page="spots"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span>Startup &amp; hiding spots</span></a></li>
+      <li><a href="#quarantine" data-page="quarantine"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Quarantine</span></a></li>
+      <li><a href="#settings" data-page="settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></a></li>
+    </ul>
+    <div class="rail-foot" id="railFoot"></div>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <section data-view="home" aria-labelledby="heroTitle">
+      <div id="heroSlot"></div>
+      <div id="doorSlot"></div>
+      <div id="nudgeSlot"></div>
+      <div id="openSlot"></div>
+      <section class="now" aria-labelledby="h-now">
+        <h2 id="h-now">Right now</h2>
+        <div class="gauges" data-gauges></div>
+      </section>
+      <div id="recentSlot"></div>
+    </section>
+
+    <section data-view="live" aria-labelledby="h-live" hidden>
+      <header class="page-head">
+        <h1 id="h-live">Live watch</h1>
+        <p>Every running program, busiest first. Bouncer re-checks this list every 3 seconds and warns you when something behaves like a hidden miner.</p>
+      </header>
+      <div class="gauges" data-gauges></div>
+      <div class="table-head"><h2 id="h-procs">Running programs</h2><span class="paused" id="procPaused" hidden>Paused while you use the list</span></div>
+      <div class="table-wrap">
+        <table class="procs" aria-labelledby="h-procs">
+          <thead><tr><th scope="col">Program</th><th scope="col">Processor</th><th scope="col">Graphics</th><th scope="col">Publisher</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="procRows"><tr><td colspan="5" class="muted">Taking the first reading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section data-view="folders" aria-labelledby="h-folders" hidden>
+      <header class="page-head">
+        <h1 id="h-folders">Game folders</h1>
+        <p>Add the folders you install or unzip games into. Bouncer checks every new program the moment it lands there, even halfway through an install.</p>
+      </header>
+      <div id="folderSlot"></div>
+      <section aria-labelledby="h-feed" class="feed-wrap">
+        <h2 id="h-feed">What just arrived</h2>
+        <p class="hint">Programs and archives that landed in your game folders since Bouncer started, newest first.</p>
+        <ol class="feed" id="feed"></ol>
+      </section>
+      <aside class="tip" aria-labelledby="h-tip">
+        <svg class="ic" aria-hidden="true"><use href="#i-sandbox"/></svg>
+        <div>
+          <h2 id="h-tip">Not sure about an installer?</h2>
+          <p>Run it in <strong>Windows Sandbox</strong> first: a throwaway copy of Windows that disappears when you close it. Use <em>Try in Sandbox</em> on a folder above. If the game works there and Bouncer stays quiet, install it for real.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section data-view="spots" aria-labelledby="h-spots" hidden>
+      <header class="page-head with-action">
+        <div>
+          <h1 id="h-spots">Startup &amp; hiding spots</h1>
+          <p>Miners survive a restart by adding themselves to startup, and hide from your antivirus by adding exclusions. Both are listed here.</p>
+        </div>
+        <button class="btn" id="auditRefresh" type="button"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg>Check again</button>
+      </header>
+      <div id="spotsSlot" aria-live="polite" aria-busy="true"></div>
+    </section>
+
+    <section data-view="quarantine" aria-labelledby="h-q" hidden>
+      <header class="page-head">
+        <h1 id="h-q">Quarantine</h1>
+        <p>Files Bouncer locked away. They can't run from here. Put one back if it turns out to be fine, or delete it for good.</p>
+      </header>
+      <div id="qSlot"></div>
+    </section>
+
+    <section data-view="settings" aria-labelledby="h-set" hidden>
+      <header class="page-head"><h1 id="h-set">Settings</h1></header>
+      <div id="setSlot"></div>
+    </section>
+  </main>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="sr-only" id="say" aria-live="polite"></div>
+<dialog id="confirm" aria-labelledby="cTitle"></dialog>
+<dialog id="picker" aria-labelledby="pTitle"></dialog>
+
+<svg xmlns="http://www.w3.org/2000/svg" hidden>
+  <defs>
+    <symbol id="i-door" viewBox="0 0 24 24"><path d="M5 21V4.5a1 1 0 0 1 1-1h8.5l4 2V21"/><path d="M3 21h18"/><path d="M14.5 3.5v17"/><circle cx="12" cy="12.5" r=".6"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2.5 12h4l2.2-6.5 4.6 13 2.2-6.5h6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M3.8 3.8l2.1 2.1M18.1 18.1l2.1 2.1M2.5 12h3M18.5 12h3M3.8 20.2l2.1-2.1M18.1 5.9l2.1-2.1"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></symbol>
+    <symbol id="i-drive" viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M5 13 7 5h10l2 8"/><path d="M16.5 16.5h.01"/></symbol>
+    <symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 8v5M12 16.5v.01"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.2v.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-sandbox" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" stroke-dasharray="3 2.5"/><path d="M9 12h6M12 9v6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  </defs>
+</svg>
+
+<script src="mock.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
