@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bouncer: keep hidden miners off your gaming PC</title>
+<meta name="description" content="Free Windows app that spots crypto-miners and bots bundled with game installers, checks every file they unpack, and tells you in plain words what to do.">
+<link rel="icon" href="logo.svg">
+<style>
+  @font-face { font-family: "Big Shoulders"; src: url(fonts/big-shoulders.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Atkinson"; src: url(fonts/atkinson-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Atkinson"; src: url(fonts/atkinson-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+  :root { --bg: #14110F; --surface: #1D1916; --line: #3A322B; --text: #F4EDE4; --muted: #B5A797; --brass: #D9A441; --brass-hi: #F2C66B; --on-brass: #1A1208; --velvet: #B3264A; --neon: #FFE6B0; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 "Atkinson", "Segoe UI", system-ui, sans-serif; color: var(--text); background: radial-gradient(1000px 460px at 70% -10%, rgb(217 164 65 / .13), transparent 62%), var(--bg); }
+  a { color: var(--brass-hi); }
+  :focus-visible { outline: 3px solid var(--brass-hi); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; gap: 10px; align-items: center; font: 900 26px "Big Shoulders", sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--text); text-decoration: none; }
+  h1, h2 { font-family: "Big Shoulders", "Bahnschrift", sans-serif; text-transform: uppercase; line-height: 1; margin: 0; }
+  .hero { padding: 56px 0 40px; display: grid; gap: 22px; }
+  .eyebrow { font: 600 17px "Big Shoulders", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  h1 { font-size: clamp(54px, 9vw, 112px); font-weight: 900; color: var(--neon); text-shadow: 0 0 6px rgb(217 164 65 / .55), 0 0 24px rgb(217 164 65 / .42), 0 0 64px rgb(217 164 65 / .26); }
+  .lede { font-size: 21px; color: var(--muted); max-width: 640px; margin: 0; }
+  .cta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; border: 1.5px solid var(--line); color: var(--text); background: #26211D; box-shadow: inset 0 -3px 0 rgb(0 0 0 / .22); }
+  .btn.primary { background: var(--brass); border-color: var(--brass); color: var(--on-brass); font: 800 26px "Big Shoulders", sans-serif; text-transform: uppercase; letter-spacing: .03em; min-height: 62px; padding: 12px 28px; }
+  .btn.primary:hover { background: var(--brass-hi); }
+  .fine { font-size: 15px; color: var(--muted); margin: 0; }
+  .shot { margin: 18px 0 70px; border-radius: 16px; border: 1px solid var(--line); overflow: hidden; box-shadow: 0 30px 80px rgb(0 0 0 / .5); }
+  .shot img { display: block; width: 100%; height: auto; }
+  section { padding: 10px 0 60px; }
+  h2 { font-size: 40px; font-weight: 800; margin-bottom: 26px; }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
+  .steps li { position: relative; padding: 26px 24px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; counter-increment: s; }
+  .steps li::before { content: counter(s); font: 900 54px/1 "Big Shoulders", sans-serif; color: var(--brass); display: block; margin-bottom: 10px; }
+  .steps strong { display: block; font-size: 19px; margin-bottom: 6px; }
+  .steps p, .signs p { margin: 0; color: var(--muted); }
+  .signs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 40px; }
+  .signs div { padding: 18px 0; border-top: 1px solid var(--line); }
+  .signs strong { display: block; margin-bottom: 4px; }
+  .note { padding: 22px 24px; border: 1.5px dashed var(--line); border-radius: 14px; background: rgb(217 164 65 / .05); }
+  .note h2 { font-size: 24px; margin-bottom: 8px; }
+  .note p { margin: 0; color: var(--muted); }
+  footer { padding: 30px 0 50px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  @media (max-width: 760px) { .steps, .signs { grid-template-columns: 1fr; } }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #F7F2EA; --surface: #FFFDF9; --line: #DACCB9; --text: #1E1813; --muted: #5C5044; --brass: #8A6414; --brass-hi: #6F500F; --on-brass: #FFF8EA; --neon: #4A3305; color-scheme: light; }
+    h1 { text-shadow: none; } .btn { background: #F1E9DD; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">Bouncer</a>
+    <a href="https://github.com/qatada16/bouncer">Source on GitHub</a>
+  </header>
+
+  <main>
+    <div class="hero">
+      <p class="eyebrow">Free for Windows 10 &amp; 11</p>
+      <h1>Nothing gets in<br>without a look</h1>
+      <p class="lede">Bouncer spots crypto-miners and bots that ride along with game installers, checks every file they unpack, and tells you in plain words what to do.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/qatada16/bouncer/releases/latest/download/Bouncer-Setup.exe">Download Bouncer</a>
+        <a class="btn" href="https://github.com/qatada16/bouncer/releases/latest/download/Bouncer-Portable.zip">Portable zip</a>
+      </div>
+      <p class="fine">64-bit installer, no admin rights needed. Windows may say "Windows protected your PC" because the app isn't code-signed yet: choose <b>More info → Run anyway</b>.</p>
+    </div>
+
+    <div class="shot"><img src="img/home.png" width="1280" height="860" alt="Bouncer's home screen with two warnings: a fake svchost.exe running from a user folder, and a program using the graphics card while the user is away"></div>
+
+    <section aria-labelledby="h-how">
+      <h2 id="h-how">Three steps</h2>
+      <ol class="steps">
+        <li><strong>Add your game folders</strong><p>Every new program that lands there gets checked straight away, even halfway through an install or unzip.</p></li>
+        <li><strong>Press "Check my PC"</strong><p>Game folders, Downloads, Temp, startup items and every running program, checked with Microsoft Defender's engine and real progress.</p></li>
+        <li><strong>Do what the card says</strong><p>Each warning says what it is, why it's suspicious and the one thing to do. Quarantine can always be undone.</p></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="h-signs">
+      <h2 id="h-signs">What it looks for</h2>
+      <div class="signs">
+        <div><strong>Fake Windows processes</strong><p>svchost.exe, csrss.exe and friends running from anywhere but C:\Windows.</p></div>
+        <div><strong>Mining, by any name</strong><p>Mining settings in a command line, or a connection to a mining pool.</p></div>
+        <div><strong>Busy while you're away</strong><p>Unsigned, windowless programs maxing your CPU or GPU once you step away.</p></div>
+        <div><strong>Disguised files</strong><p>Programs posing as documents, like Readme.pdf.exe, and hidden "system" programs.</p></div>
+        <div><strong>Survives a restart</strong><p>Unsigned programs that start with Windows from a user folder.</p></div>
+        <div><strong>Blinds your antivirus</strong><p>Defender exclusions you never added.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="note">
+        <h2>Works with your antivirus, not instead of it</h2>
+        <p>Bouncer uses Microsoft Defender's engine for files and adds checks for the tricks miners use. It never deletes anything by itself and nothing leaves your PC.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>MIT licensed, free forever.</span><a href="https://github.com/qatada16/bouncer/releases">All releases</a></footer>
+</div>
+</body>
+</html>
